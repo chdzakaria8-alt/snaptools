@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SnapTools Pro Studio — Free Instant Image, QR & Color Lab</title>
+  <meta name="description" content="Free ultra-fast browser studio: Batch Image Compressor with Before/After Slider, Format Converter, Social Resizer, Pro QR Maker, Color Extractor & EXIF Cleaner." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <!-- JSZip & QRCode libraries from fast CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+</head>
+<body>
+  <!-- Background Glow Orbs -->
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+
+  <!-- Navbar -->
+  <header class="navbar glass">
+    <div class="container nav-inner">
+      <a href="#" class="brand">
+        <span class="brand-icon">⚡</span>
+        <span class="brand-text">SnapTools <span class="badge-pro">PRO</span></span>
+      </a>
+
+      <div class="nav-actions">
+        <div class="privacy-pill" data-i18n="privacyBadge">🔒 100% On-Device Processing</div>
+        <div class="lang-switch" role="group" aria-label="Language Switcher">
+          <button class="lang-btn active" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="ar">عربي</button>
+          <button class="lang-btn" data-lang="fr">FR</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero container">
+    <div class="hero-tag" data-i18n="heroTag">✨ No Uploads • Zero Server Delay • Unlimited Free</div>
+    <h1 data-i18n="heroTitle">Next-Gen Media & QR Studio in Your Browser</h1>
+    <p class="hero-sub" data-i18n="heroSub">Compress images with live Before/After split view, convert formats in batch ZIP, resize for TikTok & Instagram, generate custom QR codes, extract colors, and strip EXIF metadata.</p>
+
+    <!-- Adsterra Top Banner Slot (728x90 / Responsive) -->
+    <div class="ad-slot ad-top glass" id="ad-slot-top">
+      <span class="ad-label">SPONSORED</span>
+      <!-- ضع كود إعلان Adsterra العلوي هنا -->
+      <div class="ad-placeholder">Adsterra Banner Slot (728×90 / Mobile 320×50)</div>
+    </div>
+  </section>
+
+  <!-- Tools Navigation Tabs -->
+  <main class="container studio-wrapper">
+    <nav class="tools-tabs" id="toolsTabs">
+      <button class="tab-btn active" data-tool="compress">
+        <span>🗜️</span> <span data-i18n="tabCompress">Smart Compressor</span>
+      </button>
+      <button class="tab-btn" data-tool="convert">
+        <span>🔄</span> <span data-i18n="tabConvert">Batch Converter</span>
+      </button>
+      <button class="tab-btn" data-tool="resize">
+        <span>📐</span> <span data-i18n="tabResize">Social Resizer</span>
+      </button>
+      <button class="tab-btn" data-tool="qr">
+        <span>📱</span> <span data-i18n="tabQr">Pro QR Studio</span>
+      </button>
+      <button class="tab-btn" data-tool="palette">
+        <span>🎨</span> <span data-i18n="tabPalette">Color Extractor</span>
+      </button>
+      <button class="tab-btn" data-tool="exif">
+        <span>🛡️</span> <span data-i18n="tabExif">EXIF Privacy</span>
+      </button>
+    </nav>
+
+    <!-- TOOL 1: SMART COMPRESSOR + BEFORE/AFTER SLIDER -->
+    <section class="tool-panel active glass" id="panel-compress">
+      <div class="panel-header">
+        <h2 data-i18n="compTitle">Smart Image Compressor & Split Comparator</h2>
+        <p data-i18n="compDesc">Reduce file size up to 85% while inspecting visual sharpness with our interactive Before/After slider.</p>
+      </div>
+
+      <label class="dropzone" for="compInput">
+        <input type="file" id="compInput" accept="image/png,image/jpeg,image/webp" multiple hidden />
+        <div class="dz-icon">📁</div>
+        <strong data-i18n="dropText">Tap to select or drop images (JPG, PNG, WEBP)</strong>
+        <span data-i18n="dropSub">Supports single or batch selection</span>
+      </label>
+
+      <div class="controls-bar">
+        <div class="control-group">
+          <label for="compQuality"><span data-i18n="qualityLabel">Compression Quality:</span> <strong id="compQualityVal">75%</strong></label>
+          <input type="range" id="compQuality" min="10" max="95" value="75" />
+        </div>
+        <button class="btn-primary" id="compRunBtn" disabled data-i18n="compressBtn">⚡ Compress & Compare</button>
+      </div>
+
+      <!-- Interactive Before/After Comparator -->
+      <div class="compare-box hidden" id="compareBox">
+        <div class="stats-strip">
+          <div class="stat-pill"><span data-i18n="origSize">Original:</span> <strong id="statOrig">0 KB</strong></div>
+          <div class="stat-pill accent"><span data-i18n="newSize">Compressed:</span> <strong id="statNew">0 KB</strong></div>
+          <div class="stat-pill success"><span data-i18n="savedPct">Saved:</span> <strong id="statSaved">0%</strong></div>
+        </div>
+
+        <div class="ba-wrapper" id="baWrapper">
+          <img id="baAfterImg" alt="Compressed preview" />
+          <div class="ba-before-clip" id="baBeforeClip">
+            <img id="baBeforeImg" alt="Original preview" />
+          </div>
+          <div class="ba-divider" id="baDivider">
+            <div class="ba-handle">↔</div>
+          </div>
+          <span class="ba-tag tag-left" data-i18n="beforeLabel">BEFORE</span>
+          <span class="ba-tag tag-right" data-i18n="afterLabel">AFTER</span>
+        </div>
+
+        <div class="batch-results" id="compResultsList"></div>
+      </div>
+    </section>
+
+    <!-- TOOL 2: BATCH FORMAT CONVERTER + ZIP -->
+    <section class="tool-panel glass" id="panel-convert">
+      <div class="panel-header">
+        <h2 data-i18n="convTitle">Instant Format Converter & ZIP Bundler</h2>
+        <p data-i18n="convDesc">Convert multiple images to WEBP, PNG, or JPG simultaneously and download them individually or in one ZIP archive.</p>
+      </div>
+
+      <label class="dropzone" for="convInput">
+        <input type="file" id="convInput" accept="image/*" multiple hidden />
+        <div class="dz-icon">🔄</div>
+        <strong data-i18n="dropText">Tap to select or drop images</strong>
+        <span data-i18n="convSub">Batch conversion supported</span>
+      </label>
+
+      <div class="controls-bar">
+        <div class="control-group">
+          <label for="convFormat" data-i18n="targetFormat">Target Format:</label>
+          <select id="convFormat" class="select-input">
+            <option value="image/webp">WEBP (Best for Web & Speed)</option>
+            <option value="image/jpeg">JPG (Universal Standard)</option>
+            <option value="image/png">PNG (Lossless & Transparent)</option>
+          </select>
+        </div>
+        <button class="btn-primary" id="convRunBtn" disabled data-i18n="convertBtn">🚀 Convert All</button>
+        <button class="btn-secondary hidden" id="convZipBtn" data-i18n="downloadZipBtn">📦 Download All (.ZIP)</button>
+      </div>
+
+      <div class="batch-results" id="convResultsList"></div>
+    </section>
+
+    <!-- TOOL 3: SOCIAL MEDIA & CREATOR RESIZER -->
+    <section class="tool-panel glass" id="panel-resize">
+      <div class="panel-header">
+        <h2 data-i18n="resTitle">Social Media & Creator Resizer</h2>
+        <p data-i18n="resDesc">Export pixel-perfect dimensions for TikTok, Reels, YouTube Thumbnails, Instagram Posts, or custom sizes.</p>
+      </div>
+
+      <label class="dropzone" for="resInput">
+        <input type="file" id="resInput" accept="image/*" hidden />
+        <div class="dz-icon">📐</div>
+        <strong data-i18n="dropSingle">Tap to choose an image to resize</strong>
+      </label>
+
+      <div class="presets-grid" id="resPresets">
+        <button class="preset-chip active" data-w="1080" data-h="1920">TikTok / Reels (1080×1920)</button>
+        <button class="preset-chip" data-w="1080" data-h="1080">Instagram Post (1080×1080)</button>
+        <button class="preset-chip" data-w="1280" data-h="720">YouTube Thumb (1280×720)</button>
+        <button class="preset-chip" data-w="1500" data-h="500">X / Twitter Banner (1500×500)</button>
+      </div>
+
+      <div class="controls-bar">
+        <div class="control-group inline-inputs">
+          <input type="number" id="resWidth" value="1080" min="32" max="4096" class="num-input" placeholder="Width" />
+          <span>×</span>
+          <input type="number" id="resHeight" value="1920" min="32" max="4096" class="num-input" placeholder="Height" />
+          <select id="resFit" class="select-input">
+            <option value="cover">Smart Crop (Fill Frame)</option>
+            <option value="contain">Fit with Blur/Dark BG</option>
+            <option value="stretch">Exact Stretch</option>
+          </select>
+        </div>
+        <button class="btn-primary" id="resRunBtn" disabled data-i18n="resizeBtn">✨ Render & Download</button>
+      </div>
+
+      <div class="preview-center hidden" id="resPreviewBox">
+        <canvas id="resCanvas"></canvas>
+        <a id="resDownloadLink" class="btn-success" download="snaptools-resized.png" data-i18n="downloadPng">⬇️ Download High-Res PNG</a>
+      </div>
+    </section>
+
+    <!-- TOOL 4: PRO QR CODE STUDIO -->
+    <section class="tool-panel glass" id="panel-qr">
+      <div class="panel-header">
+        <h2 data-i18n="qrTitle">Pro Custom QR Code Studio</h2>
+        <p data-i18n="qrDesc">Create high-resolution custom QR codes for links, Wi-Fi, Instagram, WhatsApp, or text in seconds.</p>
+      </div>
+
+      <div class="qr-layout">
+        <div class="qr-controls">
+          <label data-i18n="qrInputLabel">URL, Text, or Phone Number:</label>
+          <input type="text" id="qrText" class="text-input" placeholder="https://yourlink.com" value="https://github.com" />
+
+          <div class="color-row">
+            <div>
+              <label data-i18n="qrFgLabel">QR Foreground:</label>
+              <input type="color" id="qrFg" value="#38bdf8" />
+            </div>
+            <div>
+              <label data-i18n="qrBgLabel">Background:</label>
+              <input type="color" id="qrBg" value="#0f172a" />
+            </div>
+            <div>
+              <label data-i18n="qrSizeLabel">Resolution:</label>
+              <select id="qrSize" class="select-input">
+                <option value="300">300×300 px</option>
+                <option value="512" selected>512×512 HD</option>
+                <option value="800">800×800 Print</option>
+              </select>
+            </div>
+          </div>
+
+          <button class="btn-primary" id="qrGenerateBtn" data-i18n="qrBtn">⚡ Generate QR Code</button>
+        </div>
+
+        <div class="qr-output">
+          <div id="qrCanvasContainer" class="qr-frame"></div>
+          <button class="btn-success" id="qrDownloadBtn" data-i18n="downloadQr">⬇️ Download QR PNG</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TOOL 5: COLOR PALETTE EXTRACTOR -->
+    <section class="tool-panel glass" id="panel-palette">
+      <div class="panel-header">
+        <h2 data-i18n="palTitle">AI-Style Color Palette Extractor</h2>
+        <p data-i18n="palDesc">Upload any photo or logo to extract its dominant HEX & RGB color codes with 1-click copy.</p>
+      </div>
+
+      <label class="dropzone" for="palInput">
+        <input type="file" id="palInput" accept="image/*" hidden />
+        <div class="dz-icon">🎨</div>
+        <strong data-i18n="dropSingle">Tap to extract colors from an image</strong>
+      </label>
+
+      <div class="palette-result hidden" id="palResultBox">
+        <img id="palPreviewImg" class="mini-preview" alt="Palette source" />
+        <div class="swatches-grid" id="swatchesGrid"></div>
+      </div>
+    </section>
+
+    <!-- TOOL 6: EXIF PRIVACY SHIELD -->
+    <section class="tool-panel glass" id="panel-exif">
+      <div class="panel-header">
+        <h2 data-i18n="exifTitle">EXIF Metadata & GPS Privacy Cleaner</h2>
+        <p data-i18n="exifDesc">Strip hidden camera model, timestamps, and location metadata before sharing photos online.</p>
+      </div>
+
+      <label class="dropzone" for="exifInput">
+        <input type="file" id="exifInput" accept="image/jpeg,image/png,image/webp" hidden />
+        <div class="dz-icon">🛡️</div>
+        <strong data-i18n="dropSingle">Tap to sanitize & clean image metadata</strong>
+      </label>
+
+      <div class="exif-box hidden" id="exifResultBox">
+        <div class="exif-info" id="exifInfoText"></div>
+        <a id="exifDownloadLink" class="btn-success" download="snaptools-clean.jpg" data-i18n="downloadClean">⬇️ Download Sanitized Image</a>
+      </div>
+    </section>
+
+    <!-- Adsterra Middle Native / Rectangle Slot (300x250 / Responsive) -->
+    <div class="ad-slot ad-mid glass" id="ad-slot-mid">
+      <span class="ad-label">ADVERTISEMENT</span>
+      <!-- ضع كود إعلان Adsterra الأوسط (Native أو 300x250) هنا -->
+      <div class="ad-placeholder">Adsterra Native / 300×250 Slot</div>
+    </div>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast">Copied!</div>
+
+  <!-- Footer -->
+  <footer class="footer container">
+    <p>© 2026 <strong>SnapTools Pro Studio</strong> — Built for Creators & Everyday Speed. 100% Client-Side Privacy.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
