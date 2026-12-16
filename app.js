@@ -548,4 +548,64 @@ document.getElementById("exifInput")?.addEventListener("change", async (e) => {
 window.addEventListener("DOMContentLoaded", () => {
   applyLanguage("en");
   setTimeout(buildQR, 200);
+  setTimeout(mountSnapToolsAdsterraSuite, 350);
 });
+function mountSnapToolsAdsterraSuite() {
+  const topBox = document.getElementById("ad-top") || document.querySelector(".ad-top");
+  if (topBox && !document.getElementById("snaptools-ad-320x50")) {
+    const topDemo = topBox.querySelector(".ad-placeholder, .ad-demo");
+    if (topDemo) topDemo.remove();
+
+    const optScript = document.createElement("script");
+    optScript.type = "text/javascript";
+    optScript.text = `
+      atOptions = {
+        'key' : 'a769f5fbc7c6eaed87a5ffea45c5f28b',
+        'format' : 'iframe',
+        'height' : 50,
+        'width' : 320,
+        'params' : {}
+      };
+    `;
+
+    const invokeScript = document.createElement("script");
+    invokeScript.id = "snaptools-ad-320x50";
+    invokeScript.type = "text/javascript";
+    invokeScript.async = true;
+    invokeScript.src = "https://www.highperformanceformat.com/a769f5fbc7c6eaed87a5ffea45c5f28b/invoke.js";
+
+    topBox.appendChild(optScript);
+    topBox.appendChild(invokeScript);
+  }
+
+  const midBox =
+    document.getElementById("ad-mid") ||
+    document.querySelector(".ad-mid") ||
+    document.body;
+
+  if (midBox && !document.getElementById("snaptools-ad-native")) {
+    const midDemo = midBox.querySelector(".ad-placeholder, .ad-demo");
+    if (midDemo) midDemo.remove();
+
+    const containerDiv = document.createElement("div");
+    containerDiv.id = "container-d6d61b1718ed215cd3bca9cc308ba10f";
+
+    const nativeScript = document.createElement("script");
+    nativeScript.id = "snaptools-ad-native";
+    nativeScript.async = true;
+    nativeScript.setAttribute("data-cfasync", "false");
+    nativeScript.src = "https://bauval.org/21/d6d61b1718ed215cd3bca9cc308ba10f";
+
+    midBox.appendChild(containerDiv);
+    midBox.appendChild(nativeScript);
+  }
+
+  if (!document.getElementById("snaptools-ad-popunder")) {
+    const popScript = document.createElement("script");
+    popScript.id = "snaptools-ad-popunder";
+    popScript.type = "text/javascript";
+    popScript.setAttribute("data-cfasync", "false");
+    popScript.src = "https://abscloud.org/1/e5fb5de7a52ad3ff8186aab50355449a";
+    document.body.appendChild(popScript);
+  }
+}
