@@ -551,6 +551,7 @@ window.addEventListener("DOMContentLoaded", () => {
   setTimeout(mountSnapToolsAdsterraSuite, 350);
 });
 function mountSnapToolsAdsterraSuite() {
+  // 1. بانر 320x50
   const topBox = document.getElementById("ad-top") || document.querySelector(".ad-top");
   if (topBox && !document.getElementById("snaptools-ad-320x50")) {
     const topDemo = topBox.querySelector(".ad-placeholder, .ad-demo");
@@ -578,6 +579,7 @@ function mountSnapToolsAdsterraSuite() {
     topBox.appendChild(invokeScript);
   }
 
+  // 2. وحدة Popunder الحالية في حسابك
   if (!document.getElementById("snaptools-ad-popunder")) {
     const popScript = document.createElement("script");
     popScript.id = "snaptools-ad-popunder";
