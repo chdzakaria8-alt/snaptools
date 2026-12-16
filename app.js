@@ -551,34 +551,15 @@ window.addEventListener("DOMContentLoaded", () => {
   setTimeout(mountSnapToolsAdsterraSuite, 350);
 });
 function mountSnapToolsAdsterraSuite() {
-  // 1. Popunder
-  if (!document.getElementById("snaptools-ad-popunder")) {
-    const popScript = document.createElement("script");
-    popScript.id = "snaptools-ad-popunder";
-    popScript.type = "text/javascript";
-    popScript.setAttribute("data-cfasync", "false");
-    popScript.src = "https://abscloud.org/1/e5fb5de7a52ad3ff8186aab50355449a";
-    document.body.appendChild(popScript);
-  }
+  // 1. بانر 320x50 في الصندوق العلوي (#ad-top أو .ad-top)
+  const topBox = document.getElementById("ad-top") || document.querySelector(".ad-top");
+  if (topBox && !document.getElementById("snaptools-ad-320x50")) {
+    const topDemo = topBox.querySelector(".ad-placeholder, .ad-demo");
+    if (topDemo) topDemo.remove();
 
-  // 2. البانر في الصندوق السفلي (مكان Native / 300x250)
-  const allBoxes = Array.from(document.querySelectorAll("div, section, aside"));
-  const bottomSlot = allBoxes.find((el) => {
-    const t = (el.textContent || "").toUpperCase();
-    return t.includes("ADSTERRA NATIVE / 300") || t.includes("300×250 SLOT");
-  });
-
-  if (bottomSlot && !document.getElementById("snaptools-ad-bottom-320x50")) {
-    bottomSlot.innerHTML = "";
-    bottomSlot.style.maxWidth = "100%";
-    bottomSlot.style.overflow = "hidden";
-    bottomSlot.style.display = "flex";
-    bottomSlot.style.justifyContent = "center";
-    bottomSlot.style.alignItems = "center";
-
-    const optBottom = document.createElement("script");
-    optBottom.type = "text/javascript";
-    optBottom.text = `
+    const optScript = document.createElement("script");
+    optScript.type = "text/javascript";
+    optScript.text = `
       atOptions = {
         'key' : 'a769f5fbc7c6eaed87a5ffea45c5f28b',
         'format' : 'iframe',
@@ -588,13 +569,23 @@ function mountSnapToolsAdsterraSuite() {
       };
     `;
 
-    const invokeBottom = document.createElement("script");
-    invokeBottom.id = "snaptools-ad-bottom-320x50";
-    invokeBottom.type = "text/javascript";
-    invokeBottom.async = true;
-    invokeBottom.src = "https://www.highperformanceformat.com/a769f5fbc7c6eaed87a5ffea45c5f28b/invoke.js";
+    const invokeScript = document.createElement("script");
+    invokeScript.id = "snaptools-ad-320x50";
+    invokeScript.type = "text/javascript";
+    invokeScript.async = true;
+    invokeScript.src = "https://www.highperformanceformat.com/a769f5fbc7c6eaed87a5ffea45c5f28b/invoke.js";
 
-    bottomSlot.appendChild(optBottom);
-    bottomSlot.appendChild(invokeBottom);
+    topBox.appendChild(optScript);
+    topBox.appendChild(invokeScript);
+  }
+
+  // 2. Popunder
+  if (!document.getElementById("snaptools-ad-popunder")) {
+    const popScript = document.createElement("script");
+    popScript.id = "snaptools-ad-popunder";
+    popScript.type = "text/javascript";
+    popScript.setAttribute("data-cfasync", "false");
+    popScript.src = "https://abscloud.org/1/e5fb5de7a52ad3ff8186aab50355449a";
+    document.body.appendChild(popScript);
   }
 }
