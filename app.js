@@ -551,14 +551,14 @@ window.addEventListener("DOMContentLoaded", () => {
   setTimeout(mountSnapToolsAdsterraSuite, 350);
 });
 function mountSnapToolsAdsterraSuite() {
-  // 1. حقن Popunder مباشرة في body إذا لم يكن موجوداً
+  // 1. Popunder بنفس الطريقة البسيطة المباشرة في body
   if (!document.getElementById("snaptools-ad-popunder")) {
     const popScript = document.createElement("script");
     popScript.id = "snaptools-ad-popunder";
     popScript.type = "text/javascript";
     popScript.setAttribute("data-cfasync", "false");
     popScript.src = "https://abscloud.org/1/e5fb5de7a52ad3ff8186aab50355449a";
-    (document.body || document.documentElement).appendChild(popScript);
+    document.body.appendChild(popScript);
   }
 
   // 2. تبديل الصندوق السفلي (مكان Native / 300x250) إلى بانر 320x50
@@ -598,10 +598,3 @@ function mountSnapToolsAdsterraSuite() {
     bottomSlot.appendChild(invokeBottom);
   }
 }
-
-// تشغيل فوري إضافي تحسباً لتأخر DOMContentLoaded
-if (document.readyState === "complete" || document.readyState === "interactive") {
-  mountSnapToolsAdsterraSuite();
-}
-
-      
