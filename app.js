@@ -551,6 +551,7 @@ window.addEventListener("DOMContentLoaded", () => {
   setTimeout(mountSnapToolsAdsterraSuite, 350);
 });
 function mountSnapToolsAdsterraSuite() {
+  // 1. بانر 320x50 في الصندوق العلوي (#ad-top أو .ad-top)
   const topBox = document.getElementById("ad-top") || document.querySelector(".ad-top");
   if (topBox && !document.getElementById("snaptools-ad-320x50")) {
     const topDemo = topBox.querySelector(".ad-placeholder, .ad-demo");
@@ -578,28 +579,7 @@ function mountSnapToolsAdsterraSuite() {
     topBox.appendChild(invokeScript);
   }
 
-  const midBox =
-    document.getElementById("ad-mid") ||
-    document.querySelector(".ad-mid") ||
-    document.body;
-
-  if (midBox && !document.getElementById("snaptools-ad-native")) {
-    const midDemo = midBox.querySelector(".ad-placeholder, .ad-demo");
-    if (midDemo) midDemo.remove();
-
-    const containerDiv = document.createElement("div");
-    containerDiv.id = "container-d6d61b1718ed215cd3bca9cc308ba10f";
-
-    const nativeScript = document.createElement("script");
-    nativeScript.id = "snaptools-ad-native";
-    nativeScript.async = true;
-    nativeScript.setAttribute("data-cfasync", "false");
-    nativeScript.src = "https://bauval.org/21/d6d61b1718ed215cd3bca9cc308ba10f";
-
-    midBox.appendChild(containerDiv);
-    midBox.appendChild(nativeScript);
-  }
-
+  // 2. Popunder
   if (!document.getElementById("snaptools-ad-popunder")) {
     const popScript = document.createElement("script");
     popScript.id = "snaptools-ad-popunder";
@@ -609,3 +589,6 @@ function mountSnapToolsAdsterraSuite() {
     document.body.appendChild(popScript);
   }
 }
+
+
+  
