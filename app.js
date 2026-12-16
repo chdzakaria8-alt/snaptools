@@ -551,11 +551,16 @@ window.addEventListener("DOMContentLoaded", () => {
   setTimeout(mountSnapToolsAdsterraSuite, 350);
 });
 function mountSnapToolsAdsterraSuite() {
-  // 1. بانر 320x50 في الصندوق العلوي (#ad-top أو .ad-top)
-  const topBox = document.getElementById("ad-top") || document.querySelector(".ad-top");
-  if (topBox && !document.getElementById("snaptools-ad-320x50")) {
-    const topDemo = topBox.querySelector(".ad-placeholder, .ad-demo");
-    if (topDemo) topDemo.remove();
+  // 1. بانر 320x50 في الصندوق الظاهر أو الصندوق العلوي/الأوسط
+  const slotBox =
+    document.querySelector('[class*="ad"], [id*="ad"]') ||
+    document.getElementById("ad-top") ||
+    document.querySelector(".ad-top") ||
+    document.body;
+
+  if (slotBox && !document.getElementById("snaptools-ad-320x50")) {
+    const demoText = slotBox.querySelector(".ad-placeholder, .ad-demo");
+    if (demoText) demoText.remove();
 
     const optScript = document.createElement("script");
     optScript.type = "text/javascript";
@@ -575,8 +580,8 @@ function mountSnapToolsAdsterraSuite() {
     invokeScript.async = true;
     invokeScript.src = "https://www.highperformanceformat.com/a769f5fbc7c6eaed87a5ffea45c5f28b/invoke.js";
 
-    topBox.appendChild(optScript);
-    topBox.appendChild(invokeScript);
+    slotBox.appendChild(optScript);
+    slotBox.appendChild(invokeScript);
   }
 
   // 2. Popunder
@@ -589,6 +594,7 @@ function mountSnapToolsAdsterraSuite() {
     document.body.appendChild(popScript);
   }
 }
+
 
 
   
