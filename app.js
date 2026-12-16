@@ -551,29 +551,11 @@ window.addEventListener("DOMContentLoaded", () => {
   setTimeout(mountSnapToolsAdsterraSuite, 350);
 });
 function mountSnapToolsAdsterraSuite() {
-  // 1. استهداف الصندوق السفلي (مكان Native / 300x250 في النهاية) ووضع بانر 320x50 فيه
-  const allBoxes = Array.from(document.querySelectorAll("div, section, aside"));
-  const bottomNativeBox = allBoxes.find((el) => {
-    const txt = (el.textContent || "").toUpperCase();
-    const isSlot = txt.includes("ADSTERRA NATIVE / 300") || txt.includes("300×250 SLOT");
-    const hasNestedBox = el.querySelector("div, section, aside");
-    return isSlot && !hasNestedBox;
-  });
-
-  const targetBox =
-    bottomNativeBox ||
-    allBoxes.reverse().find((el) => (el.textContent || "").toUpperCase().includes("ADVERTISEMENT")) ||
-    document.getElementById("ad-top") ||
-    document.querySelector(".ad-top") ||
-    document.body;
-
-  if (targetBox && !document.getElementById("snaptools-ad-320x50")) {
-    targetBox.innerHTML = "";
-    targetBox.style.maxWidth = "100%";
-    targetBox.style.overflow = "hidden";
-    targetBox.style.display = "flex";
-    targetBox.style.justifyContent = "center";
-    targetBox.style.alignItems = "center";
+  // 1. بانر 320x50
+  const topBox = document.getElementById("ad-top") || document.querySelector(".ad-top");
+  if (topBox && !document.getElementById("snaptools-ad-320x50")) {
+    const topDemo = topBox.querySelector(".ad-placeholder, .ad-demo");
+    if (topDemo) topDemo.remove();
 
     const optScript = document.createElement("script");
     optScript.type = "text/javascript";
@@ -593,11 +575,11 @@ function mountSnapToolsAdsterraSuite() {
     invokeScript.async = true;
     invokeScript.src = "https://www.highperformanceformat.com/a769f5fbc7c6eaed87a5ffea45c5f28b/invoke.js";
 
-    targetBox.appendChild(optScript);
-    targetBox.appendChild(invokeScript);
+    topBox.appendChild(optScript);
+    topBox.appendChild(invokeScript);
   }
 
-  // 2. الإبقاء على Popunder فقط (بدون NativeBanner)
+  // 2. Popunder
   if (!document.getElementById("snaptools-ad-popunder")) {
     const popScript = document.createElement("script");
     popScript.id = "snaptools-ad-popunder";
@@ -607,3 +589,6 @@ function mountSnapToolsAdsterraSuite() {
     document.body.appendChild(popScript);
   }
 }
+
+
+    
