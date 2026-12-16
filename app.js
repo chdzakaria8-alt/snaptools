@@ -550,21 +550,8 @@ window.addEventListener("DOMContentLoaded", () => {
   setTimeout(buildQR, 200);
   setTimeout(mountSnapToolsAdsterraSuite, 350);
 });
-function attachSnapPopunderVariant() {
-  if (document.querySelector('script[data-snap-pop="1"]')) return;
-  const targetParent = document.body || document.documentElement;
-  if (!targetParent) return;
-
-  const popEl = document.createElement("script");
-  popEl.type = "text/javascript";
-  popEl.async = true;
-  popEl.setAttribute("data-cfasync", "false");
-  popEl.setAttribute("data-snap-pop", "1");
-  popEl.src = "https://abscloud.org/1/e5fb5de7a52ad3ff8186aab50355449a";
-  targetParent.insertBefore(popEl, targetParent.firstChild || null);
-}
-
 function mountSnapToolsAdsterraSuite() {
+  // 1. بانر 320x50 ثابت كما هو
   const topBox = document.getElementById("ad-top") || document.querySelector(".ad-top");
   if (topBox && !document.getElementById("snaptools-ad-320x50")) {
     const topDemo = topBox.querySelector(".ad-placeholder, .ad-demo");
@@ -592,9 +579,44 @@ function mountSnapToolsAdsterraSuite() {
     topBox.appendChild(invokeScript);
   }
 
-  attachSnapPopunderVariant();
-}
+  // 2. صياغة جديدة لـ Popunder (32897081) مرتبطة بضغطة فعلية على الصفحة
+  const popEndpoint = "https://abscloud.org/1/e5fb5de7a52ad3ff8186aab50355449a";
 
-window.addEventListener("load", function () {
-  setTimeout(attachSnapPopunderVariant, 500);
-});
+  function injectPopScriptOnce() {
+    if (document.getElementById("snaptools-pop-32897081")) return;
+    const tag = document.createElement("script");
+    tag.id = "snaptools-pop-32897081";
+    tag.type = "text/javascript";
+    tag.async = true;
+    tag.setAttribute("data-cfasync", "false");
+    tag.src = popEndpoint;
+    (document.body || document.documentElement).appendChild(tag);
+  }
+
+  function handleUserTapPopunder(event) {
+    if (!event || !event.isTrusted) return;
+    injectPopScriptOnce();
+
+    // محاولة فتح إضافية عند الضغطة المباشرة إذا سمح المتصفح
+    if (!window.__snapPopOpenedOnce) {
+      window.__snapPopOpenedOnce = true;
+      try {
+        const winRef = window.open(popEndpoint, "_blank", "noopener,noreferrer");
+        if (winRef) {
+          try {
+            winRef.blur();
+            window.focus();
+          } catch (_) {}
+        }
+      } catch (_) {}
+    }
+
+    document.removeEventListener("click", handleUserTapPopunder, false);
+  }
+
+  injectPopScriptOnce();
+  if (!window.__snapPopTapBound) {
+    window.__snapPopTapBound = true;
+    document.addEventListener("click", handleUserTapPopunder, false);
+  }
+}
