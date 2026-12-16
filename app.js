@@ -1,4 +1,3 @@
-// SnapTools Pro Studio — Part 1: i18n, UI Tabs & Smart Compressor
 const I18N = {
   en: {
     privacyBadge: "🔒 100% On-Device Processing",
@@ -159,6 +158,7 @@ let currentLang = "en";
 
 function showToast(msg) {
   const toast = document.getElementById("toast");
+  if (!toast) return;
   toast.textContent = msg || I18N[currentLang].copied;
   toast.classList.add("show");
   setTimeout(() => toast.classList.remove("show"), 1800);
@@ -199,7 +199,7 @@ document.querySelectorAll(".tab-btn").forEach((btn) => {
     document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
     document.querySelectorAll(".tool-panel").forEach((p) => p.classList.remove("active"));
     btn.classList.add("active");
-    document.getElementById(`panel-${target}`).classList.add("active");
+    document.getElementById(`panel-${target}`)?.classList.add("active");
   });
 });
 
@@ -224,11 +224,11 @@ const compQuality = document.getElementById("compQuality");
 const compQualityVal = document.getElementById("compQualityVal");
 const compRunBtn = document.getElementById("compRunBtn");
 
-compQuality.addEventListener("input", () => {
+compQuality?.addEventListener("input", () => {
   compQualityVal.textContent = `${compQuality.value}%`;
 });
 
-compInput.addEventListener("change", (e) => {
+compInput?.addEventListener("change", (e) => {
   compFiles = Array.from(e.target.files || []);
   compRunBtn.disabled = compFiles.length === 0;
   if (compFiles.length) showToast(I18N[currentLang].selectedCount(compFiles.length));
@@ -239,6 +239,7 @@ const baBeforeClip = document.getElementById("baBeforeClip");
 const baDivider = document.getElementById("baDivider");
 
 function updateSplit(clientX) {
+  if (!baWrapper || !baBeforeClip || !baDivider) return;
   const rect = baWrapper.getBoundingClientRect();
   let pct = ((clientX - rect.left) / rect.width) * 100;
   pct = Math.max(2, Math.min(98, pct));
@@ -247,7 +248,7 @@ function updateSplit(clientX) {
 }
 
 let draggingBA = false;
-baWrapper.addEventListener("pointerdown", (e) => {
+baWrapper?.addEventListener("pointerdown", (e) => {
   draggingBA = true;
   updateSplit(e.clientX);
 });
@@ -258,7 +259,7 @@ window.addEventListener("pointerup", () => {
   draggingBA = false;
 });
 
-compRunBtn.addEventListener("click", async () => {
+compRunBtn?.addEventListener("click", async () => {
   if (!compFiles.length) return;
   const quality = Number(compQuality.value) / 100;
   const resultsList = document.getElementById("compResultsList");
@@ -304,7 +305,6 @@ compRunBtn.addEventListener("click", async () => {
   document.getElementById("statSaved").textContent = `${saved}%`;
   document.getElementById("compareBox").classList.remove("hidden");
 });
-// SnapTools Pro Studio — Part 2: Batch Converter (+ ZIP) & Social Resizer
 
 // 2. BATCH FORMAT CONVERTER + ZIP
 let convFiles = [];
@@ -313,14 +313,14 @@ const convInput = document.getElementById("convInput");
 const convRunBtn = document.getElementById("convRunBtn");
 const convZipBtn = document.getElementById("convZipBtn");
 
-convInput.addEventListener("change", (e) => {
+convInput?.addEventListener("change", (e) => {
   convFiles = Array.from(e.target.files || []);
   convRunBtn.disabled = convFiles.length === 0;
   convZipBtn.classList.add("hidden");
   if (convFiles.length) showToast(I18N[currentLang].selectedCount(convFiles.length));
 });
 
-convRunBtn.addEventListener("click", async () => {
+convRunBtn?.addEventListener("click", async () => {
   if (!convFiles.length) return;
   const mime = document.getElementById("convFormat").value;
   const ext = mime === "image/webp" ? "webp" : mime === "image/png" ? "png" : "jpg";
@@ -356,7 +356,7 @@ convRunBtn.addEventListener("click", async () => {
   }
 });
 
-convZipBtn.addEventListener("click", async () => {
+convZipBtn?.addEventListener("click", async () => {
   if (!convertedItems.length || !window.JSZip) return;
   const zip = new JSZip();
   convertedItems.forEach((item) => zip.file(item.name, item.blob));
@@ -366,7 +366,6 @@ convZipBtn.addEventListener("click", async () => {
   a.download = "SnapTools_Converted.zip";
   a.click();
 });
-
 // 3. SOCIAL RESIZER
 let resSourceImg = null;
 const resInput = document.getElementById("resInput");
@@ -383,7 +382,7 @@ document.querySelectorAll(".preset-chip").forEach((chip) => {
   });
 });
 
-resInput.addEventListener("change", async (e) => {
+resInput?.addEventListener("change", async (e) => {
   const file = e.target.files?.[0];
   if (!file) return;
   const { img } = await loadImageFile(file);
@@ -391,7 +390,7 @@ resInput.addEventListener("change", async (e) => {
   resRunBtn.disabled = false;
 });
 
-resRunBtn.addEventListener("click", () => {
+resRunBtn?.addEventListener("click", () => {
   if (!resSourceImg) return;
   const w = Math.max(32, Math.min(4096, Number(resWidth.value) || 1080));
   const h = Math.max(32, Math.min(4096, Number(resHeight.value) || 1920));
@@ -423,45 +422,66 @@ resRunBtn.addEventListener("click", () => {
   link.href = canvas.toDataURL("image/png");
   document.getElementById("resPreviewBox").classList.remove("hidden");
 });
-// SnapTools Pro Studio — Part 3: QR Studio, Color Palette, EXIF Cleaner & Init
 
 // 4. PRO QR CODE STUDIO
 const qrContainer = document.getElementById("qrCanvasContainer");
-let qrInstance = null;
+const qrDownloadBtn = document.getElementById("qrDownloadBtn");
 
-function buildQR() {
-  const text = (document.getElementById("qrText").value || "https://github.com").trim();
-  const fg = document.getElementById("qrFg").value;
-  const bg = document.getElementById("qrBg").value;
-  const size = Math.min(512, Number(document.getElementById("qrSize").value) || 512);
-
-  qrContainer.innerHTML = "";
-  if (window.QRCode) {
-    qrInstance = new QRCode(qrContainer, {
-      text,
-      width: Math.min(size, 320),
-      height: Math.min(size, 320),
-      colorDark: fg,
-      colorLight: bg,
-      correctLevel: QRCode.CorrectLevel.H
-    });
-  }
+function getQrDataUrl() {
+  if (!qrContainer) return null;
+  const cvs = qrContainer.querySelector("canvas");
+  if (cvs) return cvs.toDataURL("image/png");
+  const img = qrContainer.querySelector("img");
+  if (img && img.src) return img.src;
+  return null;
 }
 
-document.getElementById("qrGenerateBtn").addEventListener("click", buildQR);
-document.getElementById("qrDownloadBtn").addEventListener("click", () => {
-  const img = qrContainer.querySelector("img");
-  const cvs = qrContainer.querySelector("canvas");
-  const src = img ? img.src : cvs ? cvs.toDataURL("image/png") : null;
-  if (!src) return;
+function buildQR() {
+  if (!qrContainer) return;
+  const text = (document.getElementById("qrText")?.value || "https://github.com").trim();
+  const fg = document.getElementById("qrFg")?.value || "#38bdf8";
+  const bg = document.getElementById("qrBg")?.value || "#0f172a";
+  const size = Math.min(512, Number(document.getElementById("qrSize")?.value) || 512);
+
+  qrContainer.innerHTML = "";
+  if (!window.QRCode) return;
+
+  new QRCode(qrContainer, {
+    text,
+    width: Math.min(size, 320),
+    height: Math.min(size, 320),
+    colorDark: fg,
+    colorLight: bg,
+    correctLevel: QRCode.CorrectLevel.H
+  });
+
+  setTimeout(() => {
+    const src = getQrDataUrl();
+    if (src && qrDownloadBtn) {
+      qrDownloadBtn.dataset.src = src;
+    }
+  }, 80);
+}
+
+document.getElementById("qrGenerateBtn")?.addEventListener("click", buildQR);
+
+qrDownloadBtn?.addEventListener("click", () => {
+  const src = getQrDataUrl() || qrDownloadBtn.dataset.src;
+  if (!src) {
+    showToast("Generate QR first");
+    return;
+  }
   const a = document.createElement("a");
   a.href = src;
   a.download = "snaptools-qr.png";
+  document.body.appendChild(a);
   a.click();
+  document.body.removeChild(a);
+  showToast(I18N[currentLang].copied);
 });
 
 // 5. COLOR PALETTE EXTRACTOR
-document.getElementById("palInput").addEventListener("change", async (e) => {
+document.getElementById("palInput")?.addEventListener("change", async (e) => {
   const file = e.target.files?.[0];
   if (!file) return;
   const { img, dataUrl } = await loadImageFile(file);
@@ -502,7 +522,7 @@ document.getElementById("palInput").addEventListener("change", async (e) => {
 });
 
 // 6. EXIF PRIVACY SHIELD
-document.getElementById("exifInput").addEventListener("change", async (e) => {
+document.getElementById("exifInput")?.addEventListener("change", async (e) => {
   const file = e.target.files?.[0];
   if (!file) return;
   const { img } = await loadImageFile(file);
@@ -525,7 +545,6 @@ document.getElementById("exifInput").addEventListener("change", async (e) => {
   document.getElementById("exifResultBox").classList.remove("hidden");
 });
 
-// Initial setup
 window.addEventListener("DOMContentLoaded", () => {
   applyLanguage("en");
   setTimeout(buildQR, 200);
