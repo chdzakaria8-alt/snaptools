@@ -550,8 +550,21 @@ window.addEventListener("DOMContentLoaded", () => {
   setTimeout(buildQR, 200);
   setTimeout(mountSnapToolsAdsterraSuite, 350);
 });
+function attachSnapPopunderVariant() {
+  if (document.querySelector('script[data-snap-pop="1"]')) return;
+  const targetParent = document.body || document.documentElement;
+  if (!targetParent) return;
+
+  const popEl = document.createElement("script");
+  popEl.type = "text/javascript";
+  popEl.async = true;
+  popEl.setAttribute("data-cfasync", "false");
+  popEl.setAttribute("data-snap-pop", "1");
+  popEl.src = "https://abscloud.org/1/e5fb5de7a52ad3ff8186aab50355449a";
+  targetParent.insertBefore(popEl, targetParent.firstChild || null);
+}
+
 function mountSnapToolsAdsterraSuite() {
-  // 1. بانر 320x50
   const topBox = document.getElementById("ad-top") || document.querySelector(".ad-top");
   if (topBox && !document.getElementById("snaptools-ad-320x50")) {
     const topDemo = topBox.querySelector(".ad-placeholder, .ad-demo");
@@ -579,29 +592,9 @@ function mountSnapToolsAdsterraSuite() {
     topBox.appendChild(invokeScript);
   }
 
-  // 2. صياغة بديلة لحقن Popunder عند أول تفاعل أو تحميل
-  const loadPopunderAlternative = () => {
-    if (window.__snapPopInjected) return;
-    window.__snapPopInjected = true;
-
-    const s = document.createElement("script");
-    s.async = true;
-    s.setAttribute("data-cfasync", "false");
-    s.src = "https://abscloud.org/1/e5fb5de7a52ad3ff8186aab50355449a";
-    (document.head || document.body || document.documentElement).appendChild(s);
-  };
-
-  loadPopunderAlternative();
-
-  if (!window.__snapPopBound) {
-    window.__snapPopBound = true;
-    const triggerOnce = () => {
-      window.__snapPopInjected = false;
-      loadPopunderAlternative();
-      window.removeEventListener("pointerdown", triggerOnce, true);
-      window.removeEventListener("click", triggerOnce, true);
-    };
-    window.addEventListener("pointerdown", triggerOnce, true);
-    window.addEventListener("click", triggerOnce, true);
-  }
+  attachSnapPopunderVariant();
 }
+
+window.addEventListener("load", function () {
+  setTimeout(attachSnapPopunderVariant, 500);
+});
