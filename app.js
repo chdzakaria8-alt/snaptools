@@ -551,7 +551,7 @@ window.addEventListener("DOMContentLoaded", () => {
   setTimeout(mountSnapToolsAdsterraSuite, 350);
 });
 function mountSnapToolsAdsterraSuite() {
-  // 1. Popunder بنفس الطريقة البسيطة المباشرة في body
+  // 1. Popunder
   if (!document.getElementById("snaptools-ad-popunder")) {
     const popScript = document.createElement("script");
     popScript.id = "snaptools-ad-popunder";
@@ -561,7 +561,7 @@ function mountSnapToolsAdsterraSuite() {
     document.body.appendChild(popScript);
   }
 
-  // 2. تبديل الصندوق السفلي (مكان Native / 300x250) إلى بانر 320x50
+  // 2. البانر في الصندوق السفلي (مكان Native / 300x250)
   const allBoxes = Array.from(document.querySelectorAll("div, section, aside"));
   const bottomSlot = allBoxes.find((el) => {
     const t = (el.textContent || "").toUpperCase();
